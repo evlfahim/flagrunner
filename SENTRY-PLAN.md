@@ -34,7 +34,7 @@ Keep src/core pure (flags, runner state, physics, scoring) with zero DOM/canvas 
 - [x] 7. Add keyboard/touch controls and flag HUD
 - [x] 8. Add score/risk model and run history in localStorage
 - [x] 9. Add export/import of run JSON
-- [ ] 10. Add accessibility flag readouts and reduced-motion mode
+- [x] 10. Add accessibility flag readouts and reduced-motion mode
 - [ ] 11. Add plugin entry point and smoke test for external import
 - [ ] 12. Run full test suite and production build
 - [ ] 13. Write README with run instructions and plugin-wrapping guide

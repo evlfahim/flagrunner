@@ -12,6 +12,7 @@ export type RenderOptions = {
 export function drawGame(ctx: CanvasRenderingContext2D, state: RunnerState, opts: RenderOptions = {}): void {
   const w = opts.width ?? ctx.canvas.width
   const h = opts.height ?? ctx.canvas.height
+  const reduced = opts.reducedMotion === true
   const groundY = h * 0.78
   const laneH = (groundY - h * 0.18) / LANES
 
@@ -81,6 +82,10 @@ export function drawGame(ctx: CanvasRenderingContext2D, state: RunnerState, opts
   const active = state.flags.filter((f) => f.active).map((f) => FLAG_DEFS[f.id].label).join(', ')
   ctx.fillStyle = '#ffd166'
   ctx.fillText(active ? `FLAGS: ${active}` : 'FLAGS: none', 380, 17)
+  if (reduced) {
+    ctx.fillStyle = '#9be8e0'
+    ctx.fillText('REDUCED MOTION', w - 150, 17)
+  }
 
   if (state.status === 'crashed') {
     ctx.fillStyle = 'rgba(0,0,0,0.55)'

@@ -5,6 +5,7 @@ import { exportRun, exportHistory, importHistory } from './core'
 import { saveHistory } from './ui/storage'
 import { drawGame } from './ui/canvas'
 import { cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './ui/hud'
+import { flagReadout, statusLine, detectReducedMotion, toggleReducedMotion } from './ui/a11y'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
@@ -19,6 +20,8 @@ app.innerHTML = `
     <div class="fr-hud" id="fr-hud" aria-hidden="true"></div>
     <div class="fr-flags" id="fr-flags" role="group" aria-label="Feature flags"></div>
     <div class="fr-status" id="fr-status" role="status" aria-live="polite"></div>
+    <div class="fr-readout" id="fr-readout" role="status" aria-live="polite" aria-label="Flag readout"></div>
+    <button id="fr-motion" type="button" class="fr-motion" aria-pressed="false">Reduced motion: off</button>
     <div class="fr-controls">
       <button id="fr-jump" type="button">Jump</button>
       <button id="fr-left" type="button">← Lane</button>
@@ -41,6 +44,10 @@ const ctx = canvas.getContext('2d')!
 const flagsEl = document.getElementById('fr-flags')!
 const statusEl = document.getElementById('fr-status')!
 const hudEl = document.getElementById('fr-hud')!
+const readoutEl = document.getElementById('fr-readout')!
+const motionBtn = document.getElementById('fr-motion') as HTMLButtonElement
+const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+let reducedMotion = detectReducedMotion(motionQuery)
 
 let state: RunnerState = createGame({ seed: randomSeed() })
 let lastTime = 0
@@ -123,13 +130,12 @@ function loop(t: number) {
     state = step(state, {}, dt)
   }
   recordCurrentRun()
-  drawGame(ctx, state)
+  drawGame(ctx, state, { reducedMotion })
+  readoutEl.textContent = flagReadout(state)
   renderFlags()
   renderHud()
   renderHistory()
-  statusEl.textContent = state.status === 'crashed'
-    ? `Crashed at ${state.distance.toFixed(1)}m — score ${state.score}`
-    : `Running · ${state.distance.toFixed(1)}m · score ${state.score} · risk ${state.risk.toFixed(0)} (${riskLabel(state.risk)})`
+  statusEl.textContent = statusLine(state)
   requestAnimationFrame(loop)
 }
 
@@ -173,6 +179,14 @@ document.getElementById('fr-jump')!.addEventListener('click', () => doInput({ ju
 document.getElementById('fr-left')!.addEventListener('click', () => doInput({ laneDelta: -1 }))
 document.getElementById('fr-right')!.addEventListener('click', () => doInput({ laneDelta: 1 }))
 document.getElementById('fr-restart')!.addEventListener('click', restart)
+function applyMotion() {
+  motionBtn.setAttribute('aria-pressed', String(reducedMotion))
+  motionBtn.textContent = `Reduced motion: ${reducedMotion ? 'on' : 'off'}`
+  document.body.classList.toggle('fr-reduced-motion', reducedMotion)
+}
+motionBtn.addEventListener('click', () => { reducedMotion = toggleReducedMotion(reducedMotion); applyMotion() })
+if (motionQuery) motionQuery.addEventListener?.('change', (e) => { reducedMotion = e.matches; applyMotion() })
+applyMotion()
 
 document.getElementById('fr-export-run')!.addEventListener('click', () => {
   download(`flagrunner-run-${state.seed.toString(16)}.json`, exportRun(state))

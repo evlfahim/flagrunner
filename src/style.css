@@ -43,3 +43,8 @@ body { margin: 0; background: #120a24; color: #e8e4f5; font-family: system-ui, s
 .fr-export { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .fr-export button { padding: 8px 14px; border-radius: 8px; border: 1px solid #3b2a5e; background: #1c1230; color: #b8b0d0; font-size: 0.8rem; cursor: pointer; }
 .fr-export button:hover { border-color: #4ecdc4; color: #e8e4f5; }
+
+.fr-readout { text-align: center; color: #d8d2ec; font-size: 0.85rem; min-height: 1.2em; }
+.fr-motion { align-self: center; padding: 6px 12px; border-radius: 8px; border: 1px solid #3b2a5e; background: #1c1230; color: #b8b0d0; font-size: 0.78rem; cursor: pointer; }
+.fr-motion[aria-pressed="true"] { border-color: #4ecdc4; color: #4ecdc4; }
+body.fr-reduced-motion * { transition: none !important; animation: none !important; }
