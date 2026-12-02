@@ -25,7 +25,7 @@ TypeScript + Vite + Canvas/DOM, Vitest for tests, no paid services
 Keep src/core pure (flags, runner state, physics, scoring) with zero DOM/canvas imports; expose createGame(config), step(state, input), toggleFlag(state, flagId), and serialize/deserialize. UI and tests consume the same core; a plugin wrapper can mount the core into another page, game engine, or Sentry workshop tool by importing the core and supplying a renderer.
 
 ## Steps
-- [ ] 1. Initialize Vite + TypeScript project and add Vitest
+- [x] 1. Initialize Vite + TypeScript project and add Vitest
 - [ ] 2. Add src/core with flag types, seeded RNG, and runner state
 - [ ] 3. Write failing tests for flag toggling changing path/speed
 - [ ] 4. Implement flag-driven path/obstacle logic until tests pass
