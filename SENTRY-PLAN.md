@@ -37,4 +37,4 @@ Keep src/core pure (flags, runner state, physics, scoring) with zero DOM/canvas 
 - [x] 10. Add accessibility flag readouts and reduced-motion mode
 - [x] 11. Add plugin entry point and smoke test for external import
 - [x] 12. Run full test suite and production build
-- [ ] 13. Write README with run instructions and plugin-wrapping guide
+- [x] 13. Write README with run instructions and plugin-wrapping guide
