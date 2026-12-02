@@ -1,6 +1,7 @@
 import './style.css'
 import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, type RunnerState, type Input, type FlagId } from './core'
 import { drawGame } from './ui/canvas'
+import { cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './ui/hud'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
@@ -10,8 +11,9 @@ app.innerHTML = `
       <p class="fr-sub">Every flag is a mechanic. Toggle to reshape the track.</p>
     </header>
     <div class="fr-stage">
-      <canvas id="fr-canvas" width="960" height="480" aria-label="FlagRunner game canvas"></canvas>
+      <canvas id="fr-canvas" width="960" height="480" aria-label="FlagRunner game canvas. Swipe up to jump, left or right to change lanes."></canvas>
     </div>
+    <div class="fr-hud" id="fr-hud" aria-hidden="true"></div>
     <div class="fr-flags" id="fr-flags" role="group" aria-label="Feature flags"></div>
     <div class="fr-status" id="fr-status" role="status" aria-live="polite"></div>
     <div class="fr-controls">
@@ -20,7 +22,7 @@ app.innerHTML = `
       <button id="fr-right" type="button">Lane →</button>
       <button id="fr-restart" type="button">Restart</button>
     </div>
-    <p class="fr-hint">Keys: Space/↑ jump · ←/→ lanes · 1–4 toggle flags · R restart</p>
+    <p class="fr-hint">Keys: Space/↑ jump · ←/→ lanes · 1–4 toggle flags · R restart · Touch: swipe canvas</p>
   </div>
 `
 
@@ -28,6 +30,7 @@ const canvas = document.getElementById('fr-canvas') as HTMLCanvasElement
 const ctx = canvas.getContext('2d')!
 const flagsEl = document.getElementById('fr-flags')!
 const statusEl = document.getElementById('fr-status')!
+const hudEl = document.getElementById('fr-hud')!
 
 let state: RunnerState = createGame({ seed: randomSeed() })
 let lastTime = 0
@@ -44,12 +47,29 @@ function renderFlags() {
     btn.type = 'button'
     btn.className = 'fr-flag' + (f.active ? ' active' : '')
     btn.setAttribute('aria-pressed', String(f.active))
+    btn.setAttribute('aria-label', `${FLAG_DEFS[id].label}, key ${i + 1}, ${flagHudLabel(f, state.timeMs)}`)
     btn.title = `${FLAG_DEFS[id].description} (key ${i + 1})`
+    const frac = cooldownFraction(f, state.timeMs)
     const cd = Math.max(0, f.cooldownUntilMs - state.timeMs)
-    btn.textContent = `${i + 1}. ${FLAG_DEFS[id].label}${cd > 0 ? ` · ${(cd / 1000).toFixed(1)}s` : ''}`
+    btn.innerHTML = `
+      <span class="fr-flag-name">${i + 1}. ${FLAG_DEFS[id].label}</span>
+      <span class="fr-flag-state">${f.active ? 'ON' : 'off'}${cd > 0 ? ` · ${(cd / 1000).toFixed(1)}s` : ''}</span>
+      <span class="fr-flag-bar"><span class="fr-flag-bar-fill" style="width:${((1 - frac) * 100).toFixed(1)}%"></span></span>
+    `
     btn.addEventListener('click', () => toggle(id))
     flagsEl.appendChild(btn)
   })
+}
+
+function renderHud() {
+  const active = activeFlagCount(state.flags)
+  const risk = state.risk
+  hudEl.innerHTML = `
+    <div class="fr-hud-item"><span class="fr-hud-k">Score</span><span class="fr-hud-v">${state.score}</span></div>
+    <div class="fr-hud-item"><span class="fr-hud-k">Distance</span><span class="fr-hud-v">${state.distance.toFixed(1)}m</span></div>
+    <div class="fr-hud-item"><span class="fr-hud-k">Risk</span><span class="fr-hud-v fr-risk-${riskLabel(risk)}">${risk.toFixed(0)} · ${riskLabel(risk)}</span></div>
+    <div class="fr-hud-item"><span class="fr-hud-k">Flags on</span><span class="fr-hud-v">${active}/${FLAG_IDS.length}</span></div>
+  `
 }
 
 function toggle(id: FlagId) {
@@ -65,9 +85,10 @@ function loop(t: number) {
   }
   drawGame(ctx, state)
   renderFlags()
+  renderHud()
   statusEl.textContent = state.status === 'crashed'
     ? `Crashed at ${state.distance.toFixed(1)}m — score ${state.score}`
-    : `Running · ${state.distance.toFixed(1)}m · score ${state.score} · risk ${state.risk.toFixed(0)}`
+    : `Running · ${state.distance.toFixed(1)}m · score ${state.score} · risk ${state.risk.toFixed(0)} (${riskLabel(state.risk)})`
   requestAnimationFrame(loop)
 }
 
@@ -85,6 +106,27 @@ document.addEventListener('keydown', (e) => {
   else if (k >= '1' && k <= '4') toggle(FLAG_IDS[Number(k) - 1])
   else if (k === 'r' || k === 'R') restart()
 })
+
+// Touch controls: swipe on canvas
+let touchStart: { x: number; y: number } | null = null
+canvas.addEventListener('touchstart', (e) => {
+  const t = e.changedTouches[0]
+  touchStart = { x: t.clientX, y: t.clientY }
+}, { passive: true })
+canvas.addEventListener('touchend', (e) => {
+  if (!touchStart) return
+  const t = e.changedTouches[0]
+  const dx = t.clientX - touchStart.x
+  const dy = t.clientY - touchStart.y
+  touchStart = null
+  const absX = Math.abs(dx), absY = Math.abs(dy)
+  if (Math.max(absX, absY) < 24) { doInput({ jump: true }); return } // tap = jump
+  if (absY > absX) {
+    if (dy < 0) doInput({ jump: true })
+  } else {
+    doInput({ laneDelta: dx > 0 ? 1 : -1 })
+  }
+}, { passive: true })
 
 document.getElementById('fr-jump')!.addEventListener('click', () => doInput({ jump: true }))
 document.getElementById('fr-left')!.addEventListener('click', () => doInput({ laneDelta: -1 }))

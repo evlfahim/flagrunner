@@ -20,3 +20,17 @@ body { margin: 0; background: #120a24; color: #e8e4f5; font-family: system-ui, s
 .fr-hint { text-align: center; color: #7a6f96; font-size: 0.78rem; margin: 0; }
 @media (max-width: 720px) { .fr-flags { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.fr-hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fr-hud-item { background: #1d1233; border: 1px solid #2d1b4e; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.fr-hud-k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #7a6f96; }
+.fr-hud-v { font-size: 1.05rem; font-weight: 700; color: #e8e4f5; }
+.fr-risk-low { color: #4ecdc4; }
+.fr-risk-moderate { color: #ffd166; }
+.fr-risk-high { color: #ff6b6b; }
+.fr-flag { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; }
+.fr-flag-name { font-size: 0.82rem; }
+.fr-flag-state { font-size: 0.7rem; color: #b9aed6; }
+.fr-flag.active .fr-flag-state { color: #ffd166; }
+.fr-flag-bar { width: 100%; height: 4px; background: #2d1b4e; border-radius: 2px; overflow: hidden; }
+.fr-flag-bar-fill { display: block; height: 100%; background: #4ecdc4; transition: width 0.15s linear; }
+@media (max-width: 720px) { .fr-hud { grid-template-columns: repeat(2, 1fr); } }
