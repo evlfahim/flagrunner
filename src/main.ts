@@ -56,6 +56,10 @@ let recorded = false
 function restart() {
   state = createGame({ seed: randomSeed() })
   recorded = false
+  lastHudSig = ''
+  flagBtnCache.clear()
+  lastHistorySig = ''
+  renderHistory(true)
 }
 
 function recordCurrentRun() {
@@ -73,9 +77,13 @@ function download(filename: string, text: string) {
   URL.revokeObjectURL(url)
 }
 
-function renderHistory() {
+let lastHistorySig = ''
+function renderHistory(force = false) {
   const el = document.getElementById('fr-history')!
   const h = loadHistory()
+  const sig = JSON.stringify(h)
+  if (!force && sig === lastHistorySig) return
+  lastHistorySig = sig
   const sum = historySummary(h)
   const best = sum.best
   el.innerHTML = `
@@ -85,31 +93,54 @@ function renderHistory() {
   `
 }
 
-function renderFlags() {
+function buildFlagButtons() {
   flagsEl.innerHTML = ''
   FLAG_IDS.forEach((id, i) => {
-    const f = state.flags.find((x) => x.id === id)!
     const btn = document.createElement('button')
     btn.type = 'button'
-    btn.className = 'fr-flag' + (f.active ? ' active' : '')
-    btn.setAttribute('aria-pressed', String(f.active))
-    btn.setAttribute('aria-label', `${FLAG_DEFS[id].label}, key ${i + 1}, ${flagHudLabel(f, state.timeMs)}`)
-    btn.title = `${FLAG_DEFS[id].description} (key ${i + 1})`
-    const frac = cooldownFraction(f, state.timeMs)
-    const cd = Math.max(0, f.cooldownUntilMs - state.timeMs)
+    btn.className = 'fr-flag'
+    btn.dataset.flagId = id
     btn.innerHTML = `
       <span class="fr-flag-name">${i + 1}. ${FLAG_DEFS[id].label}</span>
-      <span class="fr-flag-state">${f.active ? 'ON' : 'off'}${cd > 0 ? ` · ${(cd / 1000).toFixed(1)}s` : ''}</span>
-      <span class="fr-flag-bar"><span class="fr-flag-bar-fill" style="width:${((1 - frac) * 100).toFixed(1)}%"></span></span>
+      <span class="fr-flag-state"></span>
+      <span class="fr-flag-bar"><span class="fr-flag-bar-fill"></span></span>
     `
     btn.addEventListener('click', () => toggle(id))
     flagsEl.appendChild(btn)
   })
 }
 
+const flagBtnCache = new Map<string, string>()
+function renderFlags() {
+  FLAG_IDS.forEach((id, i) => {
+    const btn = flagsEl.children[i] as HTMLButtonElement
+    if (!btn) return
+    const f = state.flags.find((x) => x.id === id)!
+    const cd = Math.max(0, f.cooldownUntilMs - state.timeMs)
+    const frac = cooldownFraction(f, state.timeMs)
+    const fracRounded = Math.round(frac * 100) / 100
+    const cdRounded = Math.round(cd / 100) / 10
+    const sig = `${f.active}|${cdRounded}|${fracRounded}`
+    if (flagBtnCache.get(id) === sig) return
+    flagBtnCache.set(id, sig)
+    btn.classList.toggle('active', f.active)
+    btn.setAttribute('aria-pressed', String(f.active))
+    btn.setAttribute('aria-label', `${FLAG_DEFS[id].label}, key ${i + 1}, ${flagHudLabel(f, state.timeMs)}`)
+    btn.title = `${FLAG_DEFS[id].description} (key ${i + 1})`
+    const stateEl = btn.querySelector('.fr-flag-state')!
+    stateEl.textContent = `${f.active ? 'ON' : 'off'}${cd > 0 ? ` · ${(cd / 1000).toFixed(1)}s` : ''}`
+    const fill = btn.querySelector('.fr-flag-bar-fill') as HTMLElement
+    fill.style.width = `${((1 - frac) * 100).toFixed(1)}%`
+  })
+}
+
+let lastHudSig = ''
 function renderHud() {
   const active = activeFlagCount(state.flags)
   const risk = state.risk
+  const sig = `${state.score}|${state.distance.toFixed(1)}|${risk.toFixed(0)}|${riskLabel(risk)}|${active}`
+  if (sig === lastHudSig) return
+  lastHudSig = sig
   hudEl.innerHTML = `
     <div class="fr-hud-item"><span class="fr-hud-k">Score</span><span class="fr-hud-v">${state.score}</span></div>
     <div class="fr-hud-item"><span class="fr-hud-k">Distance</span><span class="fr-hud-v">${state.distance.toFixed(1)}m</span></div>
@@ -131,11 +162,13 @@ function loop(t: number) {
   }
   recordCurrentRun()
   drawGame(ctx, state, { reducedMotion })
-  readoutEl.textContent = flagReadout(state)
+  const readout = flagReadout(state)
+  if (readoutEl.textContent !== readout) readoutEl.textContent = readout
   renderFlags()
   renderHud()
   renderHistory()
-  statusEl.textContent = statusLine(state)
+  const status = statusLine(state)
+  if (statusEl.textContent !== status) statusEl.textContent = status
   requestAnimationFrame(loop)
 }
 
@@ -203,7 +236,7 @@ importFile.addEventListener('change', async () => {
     const text = await file.text()
     const runs = importHistory(text)
     saveHistory(runs)
-    renderHistory()
+    renderHistory(true)
     statusEl.textContent = `Imported ${runs.length} runs from ${file.name}`
   } catch {
     statusEl.textContent = 'Import failed: invalid history JSON'
@@ -211,4 +244,5 @@ importFile.addEventListener('change', async () => {
   importFile.value = ''
 })
 
+buildFlagButtons()
 requestAnimationFrame(loop)

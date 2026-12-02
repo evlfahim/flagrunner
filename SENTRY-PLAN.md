@@ -39,6 +39,6 @@ Keep src/core pure (flags, runner state, physics, scoring) with zero DOM/canvas 
 - [x] 12. Run full test suite and production build
 - [x] 13. Write README with run instructions and plugin-wrapping guide
 - [x] 14. Build a dist entry (or add .js extensions/exports map) so plain Node/type-stripping consumers can import the plugin
-- [ ] 15. Stop re-rendering HUD/flags/history every frame; update only on state change and preserve focus
+- [x] 15. Stop re-rendering HUD/flags/history every frame; update only on state change and preserve focus
 - [ ] 16. Remove the extra 16ms step in doInput or make rAF the single time source
 - [ ] 17. Make replay input collection incremental and use a sequential seeded RNG stream instead of time-derived hashing
