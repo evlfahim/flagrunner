@@ -1,5 +1,6 @@
 import './style.css'
-import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, type RunnerState, type Input, type FlagId } from './core'
+import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, summarizeRun, type RunnerState, type Input, type FlagId } from './core'
+import { recordRun, loadHistory, historySummary } from './ui/storage'
 import { drawGame } from './ui/canvas'
 import { cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './ui/hud'
 
@@ -23,6 +24,7 @@ app.innerHTML = `
       <button id="fr-restart" type="button">Restart</button>
     </div>
     <p class="fr-hint">Keys: Space/↑ jump · ←/→ lanes · 1–4 toggle flags · R restart · Touch: swipe canvas</p>
+    <section class="fr-history" id="fr-history" aria-label="Run history"></section>
   </div>
 `
 
@@ -34,9 +36,29 @@ const hudEl = document.getElementById('fr-hud')!
 
 let state: RunnerState = createGame({ seed: randomSeed() })
 let lastTime = 0
+let recorded = false
 
 function restart() {
   state = createGame({ seed: randomSeed() })
+  recorded = false
+}
+
+function recordCurrentRun() {
+  if (recorded || state.status !== 'crashed') return
+  recorded = true
+  recordRun(summarizeRun(state))
+}
+
+function renderHistory() {
+  const el = document.getElementById('fr-history')!
+  const h = loadHistory()
+  const sum = historySummary(h)
+  const best = sum.best
+  el.innerHTML = `
+    <h2 class="fr-history-title">Run history</h2>
+    <p class="fr-history-summary">${sum.count} runs · best ${best ? best.score : '—'} · avg ${sum.avgScore.toFixed(1)} · total ${sum.totalDist.toFixed(0)}m</p>
+    <ol class="fr-history-list">${h.slice(0, 5).map((r) => `<li><span>#${r.seed.toString(16).slice(0,6)}</span><span>${r.score} pts</span><span>${r.distance.toFixed(1)}m</span><span>${r.riskBand}</span></li>`).join('')}</ol>
+  `
 }
 
 function renderFlags() {
@@ -83,9 +105,11 @@ function loop(t: number) {
   if (state.status === 'running') {
     state = step(state, {}, dt)
   }
+  recordCurrentRun()
   drawGame(ctx, state)
   renderFlags()
   renderHud()
+  renderHistory()
   statusEl.textContent = state.status === 'crashed'
     ? `Crashed at ${state.distance.toFixed(1)}m — score ${state.score}`
     : `Running · ${state.distance.toFixed(1)}m · score ${state.score} · risk ${state.risk.toFixed(0)} (${riskLabel(state.risk)})`

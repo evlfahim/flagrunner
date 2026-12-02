@@ -1,6 +1,7 @@
 // Runner state and pure step logic. No DOM.
 import { createRng, type Rng } from './rng'
 import { initialFlagStates, toggleFlag, activeEffects, type FlagId, type FlagState } from './flags'
+import { computeRisk, computeScore } from './scoring'
 
 export type Obstacle = { id: number; x: number; lane: number; kind: 'block' | 'spike' }
 
@@ -129,8 +130,8 @@ export function step(state: RunnerState, input: Input, dtMs: number): RunnerStat
 
   // scoring
   const activeCount = state.flags.filter((f) => f.active).length
-  const risk = activeCount * 12 + (eff.obstacleDensityMul - 1) * 40
-  const score = Math.floor(distance * (1 + activeCount * 0.25) + risk * 0.5)
+  const risk = computeRisk(activeCount, eff.obstacleDensityMul)
+  const score = computeScore(distance, activeCount, risk)
 
   return {
     ...state,
