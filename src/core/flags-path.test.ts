@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createGame, step, toggleFlagInState } from './runner'
+import { createGame, step, toggleFlagInState } from './runner.ts'
 
 describe('flag toggling changes path/speed', () => {
   it('speed flag increases distance gain per step', () => {

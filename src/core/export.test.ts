@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { createGame, step } from './runner'
-import { summarizeRun } from './scoring'
-import { exportRun, importRun, exportHistory, importHistory } from './export'
+import { createGame, step } from './runner.ts'
+import { summarizeRun } from './scoring.ts'
+import { exportRun, importRun, exportHistory, importHistory } from './export.ts'
 
 describe('export/import', () => {
   it('round-trips a run state', () => {

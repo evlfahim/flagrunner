@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { createGame, step, toggleFlagInState } from './runner'
-import { createReplay, recordInput, recordToggle, replay, serializeReplay, deserializeReplay } from './replay'
+import { createGame, step, toggleFlagInState } from './runner.ts'
+import { createReplay, recordInput, recordToggle, replay, serializeReplay, deserializeReplay } from './replay.ts'
 
 describe('deterministic seeded replay', () => {
   it('replay reproduces the same final state as live run', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createPlugin } from './plugin'
+import { createPlugin } from './plugin.ts'
 
 describe('plugin entry point', () => {
   it('exposes a working plugin API', () => {

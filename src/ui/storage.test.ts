@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { loadHistory, recordRun, historySummary, HISTORY_KEY } from './storage'
-import type { RunRecord } from '../core/scoring'
+import { loadHistory, recordRun, historySummary, HISTORY_KEY } from './storage.ts'
+import type { RunRecord } from '../core/scoring.ts'
 
 function fakeStorage(): Storage {
   const m = new Map<string, string>()

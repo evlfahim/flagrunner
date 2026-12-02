@@ -55,6 +55,7 @@ const restored = deserializeRun(json)
 The core is DOM-free, so it can be mounted anywhere. `src/plugin.ts` exports a `createPlugin()` that bundles the whole API:
 
 ```ts
+// Plain Node (Node >= 22.6 with --experimental-strip-types, or any bundler):
 import { createPlugin } from 'flagrunner/plugin'
 
 const plugin = createPlugin()
@@ -65,6 +66,8 @@ const record = plugin.summarize(state)   // RunRecord
 const json = plugin.exportRun(state)     // versioned JSON
 const history = plugin.importHistory(plugin.exportHistory([record]))
 ```
+
+The package ships TypeScript source (`.ts`) with an `exports` map, so plain Node with type-stripping (`node --experimental-strip-types`) and bundlers can both import it directly. No build step is required to consume the plugin.
 
 To wrap it in another page/engine:
 

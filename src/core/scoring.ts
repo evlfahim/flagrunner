@@ -1,5 +1,5 @@
 // Score/risk model. Pure, no DOM.
-import type { RunnerState } from './runner'
+import type { RunnerState } from './runner.ts'
 
 export type RiskBand = 'low' | 'moderate' | 'high'
 

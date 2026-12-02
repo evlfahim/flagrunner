@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { cooldownRemainingMs, cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './hud'
-import type { FlagState } from '../core/flags'
+import { cooldownRemainingMs, cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './hud.ts'
+import type { FlagState } from '../core/flags.ts'
 
 const base: FlagState = { id: 'speed', active: true, toggledAtMs: 0, cooldownUntilMs: 1500 }
 

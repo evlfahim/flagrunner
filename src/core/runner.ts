@@ -1,7 +1,7 @@
 // Runner state and pure step logic. No DOM.
-import { createRng, type Rng } from './rng'
-import { initialFlagStates, toggleFlag, activeEffects, type FlagId, type FlagState } from './flags'
-import { computeRisk, computeScore } from './scoring'
+import { createRng, type Rng } from './rng.ts'
+import { initialFlagStates, toggleFlag, activeEffects, type FlagId, type FlagState } from './flags.ts'
+import { computeRisk, computeScore } from './scoring.ts'
 
 export type Obstacle = { id: number; x: number; lane: number; kind: 'block' | 'spike' }
 

@@ -1,7 +1,7 @@
 // Accessibility helpers (pure, no DOM). Consumed by the UI and unit-tested.
-import { FLAG_DEFS, type FlagState } from '../core/flags'
-import type { RunnerState } from '../core/runner'
-import { riskLabel } from './hud'
+import { FLAG_DEFS, type FlagState } from '../core/flags.ts'
+import type { RunnerState } from '../core/runner.ts'
+import { riskLabel } from './hud.ts'
 
 export function activeFlagNames(flags: FlagState[]): string[] {
   return flags.filter((f) => f.active).map((f) => FLAG_DEFS[f.id].label)

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { computeRisk, computeScore, riskBand, summarizeRun } from './scoring'
-import { addRun, bestRun, averageScore, totalDistance, MAX_HISTORY } from './history'
-import { createGame, step } from './runner'
-import type { RunRecord } from './scoring'
+import { computeRisk, computeScore, riskBand, summarizeRun } from './scoring.ts'
+import { addRun, bestRun, averageScore, totalDistance, MAX_HISTORY } from './history.ts'
+import { createGame, step } from './runner.ts'
+import type { RunRecord } from './scoring.ts'
 
 describe('score/risk model', () => {
   it('risk grows with active flags and density', () => {

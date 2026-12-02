@@ -1,6 +1,6 @@
 // localStorage persistence for run history. UI-side; core stays pure.
-import type { RunRecord } from '../core/scoring'
-import { addRun, bestRun, averageScore, totalDistance, MAX_HISTORY } from '../core/history'
+import type { RunRecord } from '../core/scoring.ts'
+import { addRun, bestRun, averageScore, totalDistance, MAX_HISTORY } from '../core/history.ts'
 
 export const HISTORY_KEY = 'flagrunner.history.v1'
 

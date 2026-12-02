@@ -1,7 +1,7 @@
-export * from './rng'
-export * from './flags'
-export * from './runner'
-import type { RunnerState } from './runner'
+export * from './rng.ts'
+export * from './flags.ts'
+export * from './runner.ts'
+import type { RunnerState } from './runner.ts'
 
 export function serializeRun(state: RunnerState): string {
   return JSON.stringify(state)
@@ -12,7 +12,7 @@ export function deserializeRun(json: string): RunnerState {
   if (typeof s.seed !== 'number' || typeof s.timeMs !== 'number') throw new Error('Invalid run JSON')
   return s
 }
-export * from './replay'
-export * from './scoring'
-export * from './history'
-export * from './export'
+export * from './replay.ts'
+export * from './scoring.ts'
+export * from './history.ts'
+export * from './export.ts'

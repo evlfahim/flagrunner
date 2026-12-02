@@ -1,7 +1,7 @@
 // Canvas renderer. Consumes only src/core types; no core imports beyond types.
-import type { RunnerState } from '../core/runner'
-import { LANES } from '../core/runner'
-import { FLAG_DEFS, type FlagId } from '../core/flags'
+import type { RunnerState } from '../core/runner.ts'
+import { LANES } from '../core/runner.ts'
+import { FLAG_DEFS, type FlagId } from '../core/flags.ts'
 
 export type RenderOptions = {
   width?: number

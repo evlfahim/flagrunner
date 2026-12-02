@@ -1,6 +1,6 @@
 // Export/import of run JSON. Pure, no DOM.
-import type { RunnerState } from './runner'
-import type { RunRecord } from './scoring'
+import type { RunnerState } from './runner.ts'
+import type { RunRecord } from './scoring.ts'
 
 export const EXPORT_VERSION = 1
 

@@ -1,11 +1,11 @@
 import './style.css'
-import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, summarizeRun, type RunnerState, type Input, type FlagId } from './core'
-import { recordRun, loadHistory, historySummary } from './ui/storage'
-import { exportRun, exportHistory, importHistory } from './core'
-import { saveHistory } from './ui/storage'
-import { drawGame } from './ui/canvas'
-import { cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './ui/hud'
-import { flagReadout, statusLine, detectReducedMotion, toggleReducedMotion } from './ui/a11y'
+import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, summarizeRun, type RunnerState, type Input, type FlagId } from './core/index.ts'
+import { recordRun, loadHistory, historySummary } from './ui/storage.ts'
+import { exportRun, exportHistory, importHistory } from './core/index.ts'
+import { saveHistory } from './ui/storage.ts'
+import { drawGame } from './ui/canvas.ts'
+import { cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './ui/hud.ts'
+import { flagReadout, statusLine, detectReducedMotion, toggleReducedMotion } from './ui/a11y.ts'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `

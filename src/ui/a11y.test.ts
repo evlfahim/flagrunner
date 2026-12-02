@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { activeFlagNames, flagReadout, runSummary, statusLine, detectReducedMotion, toggleReducedMotion } from './a11y'
-import { createGame, toggleFlagInState, type RunnerState } from '../core'
+import { activeFlagNames, flagReadout, runSummary, statusLine, detectReducedMotion, toggleReducedMotion } from './a11y.ts'
+import { createGame, toggleFlagInState, type RunnerState } from '../core/index.ts'
 
 function stateWith(flags: { id: 'speed'|'lane'|'gravity'|'obstacles'; active: boolean }[]): RunnerState {
   let s = createGame({ seed: 1 })

@@ -1,12 +1,12 @@
 // Plugin entry point: wraps the pure core for external consumers.
 // No DOM imports — safe to import in any environment.
-import { createGame, step, toggleFlagInState, type RunnerState, type GameConfig, type Input } from './core/runner'
-import { toggleFlag, FLAG_DEFS, FLAG_IDS, type FlagId, type FlagState } from './core/flags'
-import { serializeRun, deserializeRun } from './core/index'
-import { createReplay, replay, recordInput, recordToggle, serializeReplay, deserializeReplay, type Replay } from './core/replay'
-import { summarizeRun, type RunRecord } from './core/scoring'
-import { exportRun, importRun, exportHistory, importHistory } from './core/export'
-import { addRun, bestRun, averageScore, totalDistance, MAX_HISTORY } from './core/history'
+import { createGame, step, toggleFlagInState, type RunnerState, type GameConfig, type Input } from './core/runner.ts'
+import { toggleFlag, FLAG_DEFS, FLAG_IDS, type FlagId, type FlagState } from './core/flags.ts'
+import { serializeRun, deserializeRun } from './core/index.ts'
+import { createReplay, replay, recordInput, recordToggle, serializeReplay, deserializeReplay, type Replay } from './core/replay.ts'
+import { summarizeRun, type RunRecord } from './core/scoring.ts'
+import { exportRun, importRun, exportHistory, importHistory } from './core/export.ts'
+import { addRun, bestRun, averageScore, totalDistance, MAX_HISTORY } from './core/history.ts'
 
 export type Plugin = {
   createGame: (config: GameConfig) => RunnerState

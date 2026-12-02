@@ -1,5 +1,5 @@
 // Run history: pure logic, storage injected by caller. No DOM.
-import type { RunRecord } from './scoring'
+import type { RunRecord } from './scoring.ts'
 
 export const MAX_HISTORY = 20
 

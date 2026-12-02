@@ -1,5 +1,5 @@
 // Pure HUD helpers (no DOM). Consumed by the UI and unit-tested.
-import { FLAG_DEFS, type FlagState } from '../core/flags'
+import { FLAG_DEFS, type FlagState } from '../core/flags.ts'
 
 export function cooldownRemainingMs(flag: FlagState, nowMs: number): number {
   return Math.max(0, flag.cooldownUntilMs - nowMs)

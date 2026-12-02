@@ -1,6 +1,6 @@
 // Deterministic seeded run recording and replay. Pure, no DOM.
-import { createGame, step, toggleFlagInState, type RunnerState, type Input, type GameConfig } from './runner'
-import type { FlagId } from './flags'
+import { createGame, step, toggleFlagInState, type RunnerState, type Input, type GameConfig } from './runner.ts'
+import type { FlagId } from './flags.ts'
 
 export type ReplayEvent =
   | { t: number; type: 'input'; input: Input }

@@ -18,7 +18,17 @@
   "main": "./src/plugin.ts",
   "types": "./src/plugin.ts",
   "exports": {
-    ".": "./src/core/index.ts",
-    "./plugin": "./src/plugin.ts"
-  }
+    ".": {
+      "types": "./src/core/index.ts",
+      "default": "./src/core/index.ts"
+    },
+    "./plugin": {
+      "types": "./src/plugin.ts",
+      "default": "./src/plugin.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src"
+  ]
 }
