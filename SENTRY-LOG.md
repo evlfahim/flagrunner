@@ -1,0 +1,1 @@
+- 2026-12-02 12:07 Step 1 done: Vite + TypeScript + Vitest toolchain verified: npm install present, `npm run build` (tsc && vite build) succeeds, `npx vitest run` executes (smoke test passed, then removed). Project scaffold already in place; src/core ready for step 2.

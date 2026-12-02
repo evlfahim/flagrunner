@@ -26,7 +26,7 @@ Keep src/core pure (flags, runner state, physics, scoring) with zero DOM/canvas 
 
 ## Steps
 - [x] 1. Initialize Vite + TypeScript project and add Vitest
-- [ ] 2. Add src/core with flag types, seeded RNG, and runner state
+- [x] 2. Add src/core with flag types, seeded RNG, and runner state
 - [ ] 3. Write failing tests for flag toggling changing path/speed
 - [ ] 4. Implement flag-driven path/obstacle logic until tests pass
 - [ ] 5. Add deterministic seeded run and replay serialization
