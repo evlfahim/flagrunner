@@ -1,8 +1,32 @@
 # FlagRunner
 
-A browser runner where every feature flag is a live mechanic that reshapes the track, obstacles, and score — not a decoration. Toggle flags mid-run to change speed, gravity, lane, and obstacle density, and watch the risk model react.
+A browser runner where every feature flag is a live mechanic that reshapes the track, obstacles, and score — not a decoration.
 
-## Quick start
+![FlagRunner desktop](docs/screenshots/desktop.png)
+
+![FlagRunner mobile](docs/screenshots/mobile.png)
+
+## Why it is better
+
+| | FlagRunner | Generic endless runners | Flag-toggle demos | Docs-first repos |
+|---|---|---|---|---|
+| Flags are the core verb | ✅ Toggle mid-run to change speed, gravity, lane, density | ❌ Settings, not mechanics | ⚠️ Toggles, but no gameplay | ❌ Docs only |
+| Deterministic replay | ✅ Seeded runs + serialized replay | ❌ | ❌ | ❌ |
+| Testable pure core | ✅ DOM-free TypeScript | ❌ | ❌ | ❌ |
+| Score/risk tied to flags | ✅ | ❌ | ❌ | ❌ |
+| Plugin-ready | ✅ `createPlugin()` entry point | ❌ | ❌ | ❌ |
+
+## Features
+
+- **Flag-driven path** — toggling a flag changes lane, speed, gravity, or obstacle density mid-run
+- **Deterministic seeded runs** — replay and run history, serializable
+- **Flag state machine** — presets, cooldowns, visual state changes
+- **Score/risk model** — tied to active flags, not just distance
+- **Keyboard/touch controls** — plus accessibility-friendly flag readouts (`aria-live`, `aria-pressed`)
+- **Local-only persistence** — localStorage + exportable run JSON
+- **Plugin API** — pure TypeScript core with zero DOM dependency
+
+## Install & run
 
 ```bash
 npm install
@@ -16,7 +40,7 @@ npm run preview  # preview the production build
 
 - **Space / ↑ / tap / swipe up** — jump
 - **← / → / swipe left/right** — change lane
-- **1–4** — toggle flags (Speed Boost, Gravity Well, Lane Shift, Obstacle Storm)
+- **1–4** — toggle flags (Speed Boost, Gravity Well, Lane Shift, Obstacle Surge)
 - Flags have cooldowns; toggling during cooldown is rejected.
 - Score and risk are computed from active flags, not just distance.
 - Runs are deterministic for a given seed; replay and history are stored locally.
