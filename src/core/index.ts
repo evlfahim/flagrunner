@@ -12,3 +12,4 @@ export function deserializeRun(json: string): RunnerState {
   if (typeof s.seed !== 'number' || typeof s.timeMs !== 'number') throw new Error('Invalid run JSON')
   return s
 }
+export * from './replay'
