@@ -153,12 +153,18 @@ function toggle(id: FlagId) {
   state = toggleFlagInState(state, id)
 }
 
+let pendingInput: Input | null = null
+
 function loop(t: number) {
   if (!lastTime) lastTime = t
   const dt = Math.min(50, t - lastTime)
   lastTime = t
   if (state.status === 'running') {
-    state = step(state, {}, dt)
+    const input = pendingInput ?? {}
+    pendingInput = null
+    state = step(state, input, dt)
+  } else {
+    pendingInput = null
   }
   recordCurrentRun()
   drawGame(ctx, state, { reducedMotion })
@@ -174,7 +180,7 @@ function loop(t: number) {
 
 function doInput(input: Input) {
   if (state.status !== 'running') return
-  state = step(state, input, 16)
+  pendingInput = pendingInput ? { ...pendingInput, ...input } : input
 }
 
 document.addEventListener('keydown', (e) => {
