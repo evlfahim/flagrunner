@@ -30,7 +30,7 @@ Keep src/core pure (flags, runner state, physics, scoring) with zero DOM/canvas 
 - [x] 3. Write failing tests for flag toggling changing path/speed
 - [x] 4. Implement flag-driven path/obstacle logic until tests pass
 - [x] 5. Add deterministic seeded run and replay serialization
-- [ ] 6. Build canvas runner UI consuming only src/core
+- [x] 6. Build canvas runner UI consuming only src/core
 - [ ] 7. Add keyboard/touch controls and flag HUD
 - [ ] 8. Add score/risk model and run history in localStorage
 - [ ] 9. Add export/import of run JSON

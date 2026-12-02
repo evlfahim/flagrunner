@@ -1,60 +1,94 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, type RunnerState, type Input, type FlagId } from './core'
+import { drawGame } from './ui/canvas'
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
+const app = document.querySelector<HTMLDivElement>('#app')!
+app.innerHTML = `
+  <div class="fr-shell">
+    <header class="fr-header">
+      <h1>FlagRunner</h1>
+      <p class="fr-sub">Every flag is a mechanic. Toggle to reshape the track.</p>
+    </header>
+    <div class="fr-stage">
+      <canvas id="fr-canvas" width="960" height="480" aria-label="FlagRunner game canvas"></canvas>
+    </div>
+    <div class="fr-flags" id="fr-flags" role="group" aria-label="Feature flags"></div>
+    <div class="fr-status" id="fr-status" role="status" aria-live="polite"></div>
+    <div class="fr-controls">
+      <button id="fr-jump" type="button">Jump</button>
+      <button id="fr-left" type="button">← Lane</button>
+      <button id="fr-right" type="button">Lane →</button>
+      <button id="fr-restart" type="button">Restart</button>
+    </div>
+    <p class="fr-hint">Keys: Space/↑ jump · ←/→ lanes · 1–4 toggle flags · R restart</p>
   </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
-
-<div class="ticks"></div>
-
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
-
-<div class="ticks"></div>
-<section id="spacer"></section>
 `
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+const canvas = document.getElementById('fr-canvas') as HTMLCanvasElement
+const ctx = canvas.getContext('2d')!
+const flagsEl = document.getElementById('fr-flags')!
+const statusEl = document.getElementById('fr-status')!
+
+let state: RunnerState = createGame({ seed: randomSeed() })
+let lastTime = 0
+
+function restart() {
+  state = createGame({ seed: randomSeed() })
+}
+
+function renderFlags() {
+  flagsEl.innerHTML = ''
+  FLAG_IDS.forEach((id, i) => {
+    const f = state.flags.find((x) => x.id === id)!
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'fr-flag' + (f.active ? ' active' : '')
+    btn.setAttribute('aria-pressed', String(f.active))
+    btn.title = `${FLAG_DEFS[id].description} (key ${i + 1})`
+    const cd = Math.max(0, f.cooldownUntilMs - state.timeMs)
+    btn.textContent = `${i + 1}. ${FLAG_DEFS[id].label}${cd > 0 ? ` · ${(cd / 1000).toFixed(1)}s` : ''}`
+    btn.addEventListener('click', () => toggle(id))
+    flagsEl.appendChild(btn)
+  })
+}
+
+function toggle(id: FlagId) {
+  state = toggleFlagInState(state, id)
+}
+
+function loop(t: number) {
+  if (!lastTime) lastTime = t
+  const dt = Math.min(50, t - lastTime)
+  lastTime = t
+  if (state.status === 'running') {
+    state = step(state, {}, dt)
+  }
+  drawGame(ctx, state)
+  renderFlags()
+  statusEl.textContent = state.status === 'crashed'
+    ? `Crashed at ${state.distance.toFixed(1)}m — score ${state.score}`
+    : `Running · ${state.distance.toFixed(1)}m · score ${state.score} · risk ${state.risk.toFixed(0)}`
+  requestAnimationFrame(loop)
+}
+
+function doInput(input: Input) {
+  if (state.status !== 'running') return
+  state = step(state, input, 16)
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return
+  const k = e.key
+  if (k === ' ' || k === 'ArrowUp') { e.preventDefault(); doInput({ jump: true }) }
+  else if (k === 'ArrowLeft') { e.preventDefault(); doInput({ laneDelta: -1 }) }
+  else if (k === 'ArrowRight') { e.preventDefault(); doInput({ laneDelta: 1 }) }
+  else if (k >= '1' && k <= '4') toggle(FLAG_IDS[Number(k) - 1])
+  else if (k === 'r' || k === 'R') restart()
+})
+
+document.getElementById('fr-jump')!.addEventListener('click', () => doInput({ jump: true }))
+document.getElementById('fr-left')!.addEventListener('click', () => doInput({ laneDelta: -1 }))
+document.getElementById('fr-right')!.addEventListener('click', () => doInput({ laneDelta: 1 }))
+document.getElementById('fr-restart')!.addEventListener('click', restart)
+
+requestAnimationFrame(loop)
