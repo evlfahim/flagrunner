@@ -34,15 +34,13 @@ export function replay(replay: Replay): RunnerState {
   let idx = 0
   let t = 0
   while (state.status === 'running' && t <= maxT) {
-    // apply toggles scheduled at this tick
+    // consume all events scheduled at this tick (incremental, single pass)
+    const tickInput: Input = {}
     while (idx < events.length && events[idx].t <= t) {
       const e = events[idx++]
-      if (e.type === 'toggle') state = toggleFlagInState(state, e.flag)
-    }
-    // collect inputs scheduled at this tick
-    const tickInput: Input = {}
-    for (const e of events) {
-      if (e.t === t && e.type === 'input') {
+      if (e.type === 'toggle') {
+        state = toggleFlagInState(state, e.flag)
+      } else {
         if (e.input.jump) tickInput.jump = true
         if (e.input.laneDelta) tickInput.laneDelta = (tickInput.laneDelta ?? 0) + e.input.laneDelta
       }

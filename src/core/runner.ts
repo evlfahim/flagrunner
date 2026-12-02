@@ -1,5 +1,5 @@
 // Runner state and pure step logic. No DOM.
-import { createRng, type Rng } from './rng.ts'
+import { nextRandom } from './rng.ts'
 import { initialFlagStates, toggleFlag, activeEffects, type FlagId, type FlagState } from './flags.ts'
 import { computeRisk, computeScore } from './scoring.ts'
 
@@ -70,12 +70,6 @@ export function toggleFlagInState(state: RunnerState, id: FlagId): RunnerState {
 
 export type Input = { jump?: boolean; laneDelta?: number }
 
-function rngFromState(state: RunnerState): Rng {
-  // Recreate a deterministic rng from stored state by replaying; simpler: store seed and derive per-step.
-  // We keep a simple approach: derive a fresh rng per call from (seed, timeMs) — deterministic.
-  return createRng((state.seed ^ Math.floor(state.timeMs)) >>> 0)
-}
-
 export function step(state: RunnerState, input: Input, dtMs: number): RunnerState {
   if (state.status !== 'running') return state
   const dt = dtMs / 1000
@@ -106,17 +100,20 @@ export function step(state: RunnerState, input: Input, dtMs: number): RunnerStat
     if (playerY <= 0) { playerY = 0; vy = 0; grounded = true }
   }
 
-  // spawn obstacles
-  const rng = rngFromState({ ...state, timeMs })
+  // spawn obstacles (sequential seeded RNG stream stored in state.rngState)
+  let rngState = state.rngState
   const obstacles = state.obstacles.map((o) => ({ ...o, x: o.x - speed * dt })).filter((o) => o.x > -2)
   let nextObstacleAt = state.nextObstacleAt
   let nextObstacleId = state.nextObstacleId
   if (distance >= nextObstacleAt) {
     const density = eff.obstacleDensityMul
-    const kind = rng() < 0.5 ? 'block' : 'spike'
-    const oLane = Math.floor(rng() * LANES)
+    const r1 = nextRandom(rngState); rngState = r1.state
+    const r2 = nextRandom(rngState); rngState = r2.state
+    const r3 = nextRandom(rngState); rngState = r3.state
+    const kind = r1.value < 0.5 ? 'block' : 'spike'
+    const oLane = Math.floor(r2.value * LANES)
     obstacles.push({ id: nextObstacleId++, x: 40, lane: oLane, kind })
-    nextObstacleAt = distance + (18 + rng() * 22) / density
+    nextObstacleAt = distance + (18 + r3.value * 22) / density
   }
 
   // collision
@@ -147,6 +144,7 @@ export function step(state: RunnerState, input: Input, dtMs: number): RunnerStat
     nextObstacleId,
     score,
     risk,
+    rngState,
     status,
     events: status === 'crashed' ? [...state.events, 'crash'].slice(-20) : state.events,
   }
