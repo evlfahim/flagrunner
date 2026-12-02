@@ -1,6 +1,8 @@
 import './style.css'
 import { createGame, step, toggleFlagInState, randomSeed, FLAG_IDS, FLAG_DEFS, summarizeRun, type RunnerState, type Input, type FlagId } from './core'
 import { recordRun, loadHistory, historySummary } from './ui/storage'
+import { exportRun, exportHistory, importHistory } from './core'
+import { saveHistory } from './ui/storage'
 import { drawGame } from './ui/canvas'
 import { cooldownFraction, flagHudLabel, riskLabel, activeFlagCount } from './ui/hud'
 
@@ -25,6 +27,12 @@ app.innerHTML = `
     </div>
     <p class="fr-hint">Keys: Space/↑ jump · ←/→ lanes · 1–4 toggle flags · R restart · Touch: swipe canvas</p>
     <section class="fr-history" id="fr-history" aria-label="Run history"></section>
+    <div class="fr-export" role="group" aria-label="Export and import">
+      <button id="fr-export-run" type="button">Export run JSON</button>
+      <button id="fr-export-history" type="button">Export history JSON</button>
+      <button id="fr-import-history" type="button">Import history JSON</button>
+      <input id="fr-import-file" type="file" accept="application/json,.json" hidden aria-label="Import history JSON file" />
+    </div>
   </div>
 `
 
@@ -47,6 +55,15 @@ function recordCurrentRun() {
   if (recorded || state.status !== 'crashed') return
   recorded = true
   recordRun(summarizeRun(state))
+}
+
+function download(filename: string, text: string) {
+  const blob = new Blob([text], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = filename
+  document.body.appendChild(a); a.click(); a.remove()
+  URL.revokeObjectURL(url)
 }
 
 function renderHistory() {
@@ -156,5 +173,28 @@ document.getElementById('fr-jump')!.addEventListener('click', () => doInput({ ju
 document.getElementById('fr-left')!.addEventListener('click', () => doInput({ laneDelta: -1 }))
 document.getElementById('fr-right')!.addEventListener('click', () => doInput({ laneDelta: 1 }))
 document.getElementById('fr-restart')!.addEventListener('click', restart)
+
+document.getElementById('fr-export-run')!.addEventListener('click', () => {
+  download(`flagrunner-run-${state.seed.toString(16)}.json`, exportRun(state))
+})
+document.getElementById('fr-export-history')!.addEventListener('click', () => {
+  download('flagrunner-history.json', exportHistory(loadHistory()))
+})
+const importFile = document.getElementById('fr-import-file') as HTMLInputElement
+document.getElementById('fr-import-history')!.addEventListener('click', () => importFile.click())
+importFile.addEventListener('change', async () => {
+  const file = importFile.files?.[0]
+  if (!file) return
+  try {
+    const text = await file.text()
+    const runs = importHistory(text)
+    saveHistory(runs)
+    renderHistory()
+    statusEl.textContent = `Imported ${runs.length} runs from ${file.name}`
+  } catch {
+    statusEl.textContent = 'Import failed: invalid history JSON'
+  }
+  importFile.value = ''
+})
 
 requestAnimationFrame(loop)

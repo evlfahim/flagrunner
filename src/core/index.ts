@@ -15,3 +15,4 @@ export function deserializeRun(json: string): RunnerState {
 export * from './replay'
 export * from './scoring'
 export * from './history'
+export * from './export'
